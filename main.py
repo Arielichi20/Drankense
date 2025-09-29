@@ -20,6 +20,7 @@ async def ping(ctx):
 @bot.event
 async def on_ready():
     print(f'Acaba de entrar {bot.user}')
+    await bot.change_presence(activity=discord.Game(name="Minecraft"))
     if os.path.exists(CHANNEL_FILE):
         with open(CHANNEL_FILE, "r") as f:
             channel_id = f.read().strip()
@@ -37,4 +38,5 @@ async def cogs():
     await bot.start(secrets_1.TOKEN)
 
 if __name__ == "__main__":
+
     asyncio.run(cogs())
