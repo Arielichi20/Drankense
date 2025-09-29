@@ -1,0 +1,40 @@
+import asyncio
+import discord
+from discord.ext import commands
+import requests
+import secrets_1
+import os
+import webserver
+
+intents = discord.Intents.default()
+intents.message_content = True
+
+bot = commands.Bot(command_prefix='>', intents=discord.Intents.all())
+
+CHANNEL_FILE = "last_channel.txt"
+
+@bot.command()
+async def ping(ctx):
+    await ctx.send('pong')
+
+@bot.event
+async def on_ready():
+    print(f'Acaba de entrar {bot.user}')
+    if os.path.exists(CHANNEL_FILE):
+        with open(CHANNEL_FILE, "r") as f:
+            channel_id = f.read().strip()
+        if channel_id.isdigit():
+            canal = bot.get_channel(int(channel_id))
+            if canal:
+                await canal.send("✅ El bot se ha iniciado correctamente.") # type: ignore
+        os.remove(CHANNEL_FILE)
+
+async def cogs():
+    webserver.keep_alive()  # <-- Añade esta línea aquí
+    await bot.load_extension("cogs.demostracion")
+    await bot.load_extension("cogs.results")
+    await bot.load_extension("cogs.reboot")
+    await bot.start(secrets_1.TOKEN)
+
+if __name__ == "__main__":
+    asyncio.run(cogs())
