@@ -9,7 +9,7 @@ import webserver
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix='>', intents=discord.Intents.all())
+bot = commands.Bot(command_prefix='+', intents=intents)
 
 CHANNEL_FILE = "last_channel.txt"
 
@@ -36,6 +36,7 @@ async def on_ready():
         os.remove(CHANNEL_FILE)
 
 async def cogs():
+    webserver.keep_alive()
     await bot.load_extension("cogs.demostracion")
     await bot.load_extension("cogs.results")
     await bot.load_extension("cogs.reboot")
