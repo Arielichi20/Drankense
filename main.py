@@ -9,7 +9,7 @@ import webserver
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix='+', intents=intents)
+bot = commands.Bot(command_prefix='>', intents=intents)
 
 CHANNEL_FILE = "last_channel.txt"
 
@@ -44,3 +44,4 @@ async def cogs():
 
 if __name__ == "__main__":
     asyncio.run(cogs())
+
