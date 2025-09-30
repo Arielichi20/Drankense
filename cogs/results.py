@@ -10,7 +10,8 @@ TESTER_ROLES = [
     "｜Tester-Mace",
     "｜Tester-Nethpot",
     "｜Tester-Crystal",
-    "｜Lead-Tester"
+    "｜Lead-Tester",
+    "｜Tester"
 ]
 
 def is_tester_or_admin():
@@ -113,3 +114,4 @@ class Results(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(Results(bot))
+
