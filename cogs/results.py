@@ -63,6 +63,7 @@ class Results(commands.Cog):
         if uuid:
             skin_url = f"https://render.crafty.gg/3d/bust/{uuid}"
         else:
+            # Render siempre con CraftHead usando el nickname
             skin_url = f"https://crafthead.net/cube/{nickname}/512.png"
 
         embed = discord.Embed(
@@ -151,9 +152,12 @@ class Results(commands.Cog):
                 f"Modalidad inválida. Usa una de: {', '.join(MODALIDADES)}", ephemeral=True
             )
             return
+
+        await interaction.response.defer(ephemeral=False)  # Responde rápido para evitar timeout
+
         await self.send_results(
             interaction.user, usuario, nickname, region.upper(), modalidad, nuevo_tier,
-            lambda embed: interaction.response.send_message(embed=embed), interaction.guild
+            lambda embed: interaction.edit_original_response(embed=embed), interaction.guild
         )
 
 async def setup(bot):
