@@ -10,8 +10,7 @@ TESTER_ROLES = [
     "｜Tester-Mace",
     "｜Tester-Nethpot",
     "｜Tester-Crystal",
-    "｜Lead-Tester",
-    "｜Tester"
+    "｜Lead-Tester"
 ]
 
 def is_tester_or_admin():
@@ -27,12 +26,10 @@ class Results(commands.Cog):
 
     @commands.command(
         name="results",
-        help="Asigna un nuevo tier a un usuario y muestra los resultados.\nUso: >results @usuario nickname region @Modalidad @RolTier"
+        help="Asigna un nuevo tier a un usuario y muestra los resultados.\nUso: -results @usuario nickname region @Modalidad @RolTier"
     )
     @is_tester_or_admin()
     async def results(self, ctx, usuario: discord.Member, *args):
-        await ctx.message.delete()  # <--- Borra el mensaje del comando
-
         if len(args) < 4:
             await ctx.send("Uso: -results @usuario nickname region @Modalidad @RolTier")
             return
@@ -114,5 +111,5 @@ class Results(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(Results(bot))
-
-
+async def setup(bot):
+    await bot.add_cog(Results(bot))
