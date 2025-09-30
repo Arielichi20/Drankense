@@ -19,6 +19,11 @@ async def ping(ctx):
 
 @bot.event
 async def on_ready():
+    try:
+        synced = await bot.tree.sync()
+        print(f"Slash commands sincronizados: {len(synced)} comandos")
+    except Exception as e:
+        print(f"Error al sincronizar slash commands: {e}")
     print(f'Acaba de entrar {bot.user}')
     await bot.change_presence(activity=discord.Game(name="Minecraft"))
     if os.path.exists(CHANNEL_FILE):
@@ -31,12 +36,10 @@ async def on_ready():
         os.remove(CHANNEL_FILE)
 
 async def cogs():
-    webserver.keep_alive()  # <-- Añade esta línea aquí
     await bot.load_extension("cogs.demostracion")
     await bot.load_extension("cogs.results")
     await bot.load_extension("cogs.reboot")
     await bot.start(secrets_1.TOKEN)
 
 if __name__ == "__main__":
-
     asyncio.run(cogs())
