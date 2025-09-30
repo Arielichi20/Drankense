@@ -27,7 +27,7 @@ class Results(commands.Cog):
 
     # Lógica compartida
     async def send_results(
-        self, tester, usuario, nickname, region, modalidad_rol, nuevo_tier, send_func
+        self, tester, usuario, nickname, region, modalidad_rol, nuevo_tier, send_func, guild
     ):
         # --- PASO 1: Imprime los nombres de los roles para depuración ---
         print([repr(r.name) for r in usuario.roles])
@@ -78,7 +78,13 @@ class Results(commands.Cog):
         embed.add_field(name="Previous Rank:", value=tier_anterior, inline=False)
         embed.add_field(name="Rank Earned:", value=nuevo_tier.mention, inline=False)
 
-        await send_func(embed)
+        # Enviar siempre al canal de resultados
+        canal_resultados = guild.get_channel(1409308425577562172)
+        if canal_resultados:
+            await canal_resultados.send(embed=embed)
+        else:
+            # Si no encuentra el canal, usa el método original (fallback)
+            await send_func(embed)
 
     @commands.command(
         name="results",
@@ -111,7 +117,7 @@ class Results(commands.Cog):
             return
 
         await self.send_results(
-            ctx.author, usuario, nickname, region, modalidad_rol, nuevo_tier, lambda embed: ctx.send(embed=embed)
+            ctx.author, usuario, nickname, region, modalidad_rol, nuevo_tier, lambda embed: ctx.send(embed=embed), ctx.guild
         )
 
     # Slash command
@@ -147,7 +153,7 @@ class Results(commands.Cog):
             return
         await self.send_results(
             interaction.user, usuario, nickname, region.upper(), modalidad, nuevo_tier,
-            lambda embed: interaction.response.send_message(embed=embed)
+            lambda embed: interaction.response.send_message(embed=embed), interaction.guild
         )
 
 async def setup(bot):
