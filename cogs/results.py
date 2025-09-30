@@ -27,7 +27,7 @@ class Results(commands.Cog):
 
     @commands.command(
         name="results",
-        help="Asigna un nuevo tier a un usuario y muestra los resultados.\nUso: -results @usuario nickname region @Modalidad @RolTier"
+        help="Asigna un nuevo tier a un usuario y muestra los resultados.\nUso: >results @usuario nickname region @Modalidad @RolTier"
     )
     @is_tester_or_admin()
     async def results(self, ctx, usuario: discord.Member, *args):
@@ -114,4 +114,5 @@ class Results(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(Results(bot))
+
 
