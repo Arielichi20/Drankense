@@ -1,4 +1,4 @@
-import discord
+import discordimport discord
 from discord.ext import commands
 from discord import app_commands
 import requests
@@ -11,13 +11,15 @@ TESTER_ROLES = [
     "｜Tester-Mace",
     "｜Tester-Nethpot",
     "｜Tester-Crystal",
-    "｜Lead-Tester"
+    "｜Lead-Tester",
+    "｜Tester"
 ]
 
 def is_tester_or_admin():
     async def predicate(ctx):
         if ctx.author.guild_permissions.administrator:
             return True
+        # Solo pasa si el usuario tiene exactamente uno de los roles de TESTER_ROLES
         return any(role.name in TESTER_ROLES for role in ctx.author.roles)
     return commands.check(predicate)
 
