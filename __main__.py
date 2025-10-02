@@ -48,8 +48,8 @@ async def on_ready():
                 await canal.send("✅ El bot se ha iniciado correctamente.") # type: ignore
         os.remove(CHANNEL_FILE)
 
-# Loop que cambia la presencia cada 2 horas
-@tasks.loop(seconds=7200)
+# Loop que cambia la presencia cada 1 hora
+@tasks.loop(seconds=3600)
 async def change_status():
     await bot.change_presence(activity=next(statuses))
 
