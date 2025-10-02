@@ -51,11 +51,11 @@ class CheaterList(commands.Cog):
                 f"**Duración:** `{duracion}`"
             ),
             color=discord.Color.red()
+        )
         embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else None)
         embed.set_footer(
             text="Staff DRK | Sistema Anticheat",
             icon_url=interaction.guild.icon.url if interaction.guild and interaction.guild.icon else None
-        )
         )
 
         await interaction.response.send_message(embed=embed)
@@ -82,11 +82,11 @@ class CheaterList(commands.Cog):
                 f"**Duración:** `{duracion}`"
             ),
             color=discord.Color.red()
+        )
         embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else None)
         embed.set_footer(
             text="Staff DRK | Sistema Anticheat",
             icon_url=ctx.guild.icon.url if ctx.guild and ctx.guild.icon else None
-        )
         )
         await ctx.send(embed=embed)
 
