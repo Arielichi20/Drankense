@@ -30,8 +30,8 @@ class CheaterList(commands.Cog):
     @app_commands.describe(
         usuario="Usuario a agregar",
         nombremc="Nombre de Minecraft",
-        razon="Razón de la sanción",
-        duracion="Duración de la sanción (opcional, pon 0 para Permanente)"
+        razon="Razón de la sanción (obligatorio)",
+        duracion="Duración de la sanción (opcional, por defecto Permanente)"
     )
     @is_admin_or_allowed()
     async def cheaterlist(
@@ -40,10 +40,19 @@ class CheaterList(commands.Cog):
         usuario: discord.Member,
         nombremc: str,
         razon: str,
-        duracion: str = "Permanente"
+        duracion: str = None
     ):
-        if not duracion or duracion.strip() == "" or duracion.strip() == "0":
+        # Si razón está vacía, responde con error y termina
+        if not razon or razon.strip() == "":
+            await interaction.response.send_message(
+                "Debes especificar una razón para la cheaterlist.", ephemeral=True
+            )
+            return
+
+        # Si duración está vacía, pon "Permanente"
+        if not duracion or duracion.strip() == "":
             duracion = "Permanente"
+
         embed = discord.Embed(
             title="🚫 CHEATERLIST 🚫",
             description=(
