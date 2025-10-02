@@ -31,7 +31,7 @@ class CheaterList(commands.Cog):
         usuario="Usuario a agregar",
         nombremc="Nombre de Minecraft",
         razon="Razón de la sanción",
-        duracion="Duración de la sanción (opcional, por defecto Permanente)"
+        duracion="Duración de la sanción (opcional, pon 0 para Permanente)"
     )
     @is_admin_or_allowed()
     async def cheaterlist(
@@ -40,9 +40,9 @@ class CheaterList(commands.Cog):
         usuario: discord.Member,
         nombremc: str,
         razon: str,
-        duracion: str = None  # Valor por defecto
+        duracion: str = "Permanente"
     ):
-        if not duracion or duracion.strip() == "":
+        if not duracion or duracion.strip() == "" or duracion.strip() == "0":
             duracion = "Permanente"
         embed = discord.Embed(
             title="🚫 CHEATERLIST 🚫",
@@ -65,7 +65,7 @@ class CheaterList(commands.Cog):
     # Prefijo clásico
     @commands.command(
         name="cheaterlist",
-        help="Agrega a un usuario a la cheaterlist.\nUso: >cheaterlist @usuario nombremc razón duración"
+        help="Agrega a un usuario a la cheaterlist.\nUso: >cheaterlist @usuario nombremc razón duración (usa 0 para Permanente)"
     )
     @is_admin_or_allowed_ctx()
     async def cheaterlist_prefix(self, ctx, usuario: discord.Member, nombremc: str, *, razon_y_duracion: str):
@@ -73,7 +73,7 @@ class CheaterList(commands.Cog):
         # Separa la razón y la duración por el último espacio
         if " " in razon_y_duracion:
             razon, duracion = razon_y_duracion.rsplit(" ", 1)
-            if not duracion.strip():
+            if not duracion.strip() or duracion.strip() == "0":
                 duracion = "Permanente"
         else:
             razon, duracion = razon_y_duracion, "Permanente"
