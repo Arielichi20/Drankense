@@ -29,7 +29,7 @@ class Results(commands.Cog):
 
     # Lógica compartida
     async def send_results(
-        self, tester, usuario, nickname, region, modalidad_rol, nuevo_tier, send_func, guild
+        self, tester, usuario, nickname, region, modalidad_rol, nuevo_tier, send_func, guild, interaction=None
     ):
         # --- PASO 1: Imprime los nombres de los roles para depuración ---
         print([repr(r.name) for r in usuario.roles])
@@ -85,8 +85,8 @@ class Results(commands.Cog):
         canal_resultados = guild.get_channel(1409308425577562172)
         if canal_resultados:
             await canal_resultados.send(embed=embed)
+            # No respondas al usuario, solo termina la función
         else:
-            # Si no encuentra el canal, usa el método original (fallback)
             await send_func(embed)
 
     @commands.command(
@@ -159,7 +159,7 @@ class Results(commands.Cog):
 
         await self.send_results(
             interaction.user, usuario, nickname, region.upper(), modalidad, nuevo_tier,
-            lambda embed: interaction.edit_original_response(embed=embed), interaction.guild
+            lambda embed: interaction.edit_original_response(embed=embed), interaction.guild, interaction=interaction
         )
 
 async def setup(bot):
