@@ -26,7 +26,7 @@ class CheaterList(commands.Cog):
         self.bot = bot
 
     # Slash command
-    @app_commands.command(name="drakoban", description="Agrega a un usuario a la cheaterlist.")
+    @app_commands.command(name="cheaterlist", description="Agrega a un usuario a la cheaterlist.")
     @app_commands.describe(
         usuario="Usuario a agregar",
         nombremc="Nombre de Minecraft",
@@ -42,23 +42,38 @@ class CheaterList(commands.Cog):
         razon: str,
         duracion: str
     ):
-        embed = discord.Embed(
-            title="🚫 CHEATERLIST 🚫",
-            description=(
-                f"**Usuario:** {usuario.mention}\n"
-                f"**Nombre MC:** `{nombremc}`\n\n"
-                f"**Razón:**\n> {razon}\n\n"
-                f"**Duración:** `{duracion}`"
-            ),
-            color=discord.Color.red()
-        )
-        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else None)
-        embed.set_footer(
-            text="Staff DRK | Sistema Anticheat",
-            icon_url=interaction.guild.icon.url if interaction.guild and interaction.guild.icon else None
-        )
+        try:
+            # Si duración es 0, pon Permanente
+            if duracion.strip() == "0":
+                duracion = "Permanente"
 
-        await interaction.response.send_message(embed=embed)
+            avatar_url = usuario.display_avatar.url if hasattr(usuario, "display_avatar") else None
+            guild_icon = interaction.guild.icon.url if interaction.guild and interaction.guild.icon else None
+
+            embed = discord.Embed(
+                title="🚫 CHEATERLIST 🚫",
+                description=(
+                    f"**Usuario:** {usuario.mention}\n"
+                    f"**Nombre MC:** `{nombremc}`\n\n"
+                    f"**Razón:**\n> {razon}\n\n"
+                    f"**Duración:** `{duracion}`"
+                ),
+                color=discord.Color.red()
+            )
+            if avatar_url:
+                embed.set_thumbnail(url=avatar_url)
+            if guild_icon:
+                embed.set_footer(text="Staff DRK | Sistema Anticheat", icon_url=guild_icon)
+            else:
+                embed.set_footer(text="Staff DRK | Sistema Anticheat")
+
+            await interaction.response.send_message(embed=embed)
+        except Exception as e:
+            # Siempre responde aunque haya error
+            if not interaction.response.is_done():
+                await interaction.response.send_message(
+                    f"Ocurrió un error interno: {e}", ephemeral=True
+                )
 
     # Prefijo clásico
     @commands.command(
