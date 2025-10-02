@@ -26,7 +26,7 @@ class CheaterList(commands.Cog):
         self.bot = bot
 
     # Slash command
-    @app_commands.command(name="drakoban", description="Agrega a un usuario a la cheaterlist.")
+    @app_commands.command(name="cheaterlist", description="Agrega a un usuario a la cheaterlist.")
     @app_commands.describe(
         usuario="Usuario a agregar",
         nombremc="Nombre de Minecraft",
@@ -52,7 +52,7 @@ class CheaterList(commands.Cog):
             ),
             color=discord.Color.red()
         )
-        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else None)
+        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else discord.Embed.Empty)
         embed.set_footer(
             text="Staff DRK | Sistema Anticheat",
             icon_url=interaction.guild.icon.url if interaction.guild and interaction.guild.icon else None
