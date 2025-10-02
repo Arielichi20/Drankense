@@ -37,6 +37,16 @@ class CheaterList(commands.Cog):
         try:
             if duracion.strip() == "0":
                 duracion = "Permanente"
+
+            # Quitar todos los roles excepto @everyone
+            roles_to_remove = [r for r in usuario.roles if r != interaction.guild.default_role]
+            await usuario.remove_roles(*roles_to_remove, reason="Agregado a la cheaterlist")
+
+            # Asignar el rol Hacking Subhuman
+            rol_cheater = discord.utils.get(interaction.guild.roles, name="Hacking Subhuman")
+            if rol_cheater:
+                await usuario.add_roles(rol_cheater, reason="Agregado a la cheaterlist")
+
             embed = discord.Embed(
                 title="🚫 CHEATERLIST 🚫",
                 description=(
@@ -95,6 +105,16 @@ class CheaterList(commands.Cog):
         else:
             await ctx.send("Uso: >cheaterlist @usuario nombremc razón duración", delete_after=8)
             return
+
+        # Quitar todos los roles excepto @everyone
+        roles_to_remove = [r for r in usuario.roles if r != ctx.guild.default_role]
+        await usuario.remove_roles(*roles_to_remove, reason="Agregado a la cheaterlist")
+
+        # Asignar el rol Hacking Subhuman
+        rol_cheater = discord.utils.get(ctx.guild.roles, name="Hacking Subhuman")
+        rol_usuario = discord.utils.get(ctx.guild.roles, name="｜Miembro")
+        if rol_cheater:
+            await usuario.add_roles(rol_cheater, reason="Agregado a la cheaterlist")
 
         embed = discord.Embed(
             title="🚫 CHEATERLIST 🚫",
