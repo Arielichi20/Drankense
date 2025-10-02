@@ -8,6 +8,7 @@ import itertools
 
 intents = discord.Intents.default()
 intents.message_content = True
+intents.members = True  # <-- ¡Esto es lo importante!
 
 bot = commands.Bot(command_prefix='>', intents=intents)
 
