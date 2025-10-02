@@ -26,7 +26,7 @@ class CheaterList(commands.Cog):
         self.bot = bot
 
     # Slash command
-    @app_commands.command(name="cheaterlist", description="Agrega a un usuario a la cheaterlist.")
+    @app_commands.command(name="drakoban", description="Agrega a un usuario a la cheaterlist.")
     @app_commands.describe(
         usuario="Usuario a agregar",
         nombremc="Nombre de Minecraft",
