@@ -6,18 +6,33 @@ ALLOWED_ROLES = [
     "｜Manager", "｜Admin", "｜Mod", "｜Regulator", "｜Orientador", "｜Helper", "｜T-Helper"
 ]
 
+def is_admin_or_allowed_ctx():
+    async def predicate(ctx):
+        if ctx.author.guild_permissions.administrator:
+            return True
+        return any(role.name in ALLOWED_ROLES for role in ctx.author.roles)
+    return commands.check(predicate)
+
 def is_admin_or_allowed():
     async def predicate(interaction: discord.Interaction):
-        if interaction.user.guild_permissions.administrator:
+        member = interaction.guild.get_member(interaction.user.id) if interaction.guild else None
+        if member and member.guild_permissions.administrator:
             return True
-        return any(role.name in ALLOWED_ROLES for role in interaction.user.roles)
+        return any(role.name in ALLOWED_ROLES for role in member.roles) if member else False
     return app_commands.check(predicate)
 
 class CheaterList(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    # Slash command
     @app_commands.command(name="cheaterlist", description="Agrega a un usuario a la cheaterlist.")
+    @app_commands.describe(
+        usuario="Usuario a agregar",
+        nombremc="Nombre de Minecraft",
+        razon="Razón de la sanción",
+        duracion="Duración de la sanción"
+    )
     @is_admin_or_allowed()
     async def cheaterlist(
         self,
@@ -28,7 +43,7 @@ class CheaterList(commands.Cog):
         duracion: str
     ):
         embed = discord.Embed(
-            title="🚫 **CHEATERLIST** 🚫",
+            title="🚫 CHEATERLIST 🚫",
             description=(
                 f"**Usuario:** {usuario.mention}\n"
                 f"**Nombre MC:** `{nombremc}`\n\n"
@@ -36,14 +51,44 @@ class CheaterList(commands.Cog):
                 f"**Duración:** `{duracion}`"
             ),
             color=discord.Color.red()
-        )
-        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else discord.Embed.Empty)
+        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else None)
         embed.set_footer(
             text="Staff DRK | Sistema Anticheat",
-            icon_url=interaction.guild.icon.url if interaction.guild.icon else None
+            icon_url=interaction.guild.icon.url if interaction.guild and interaction.guild.icon else None
+        )
         )
 
         await interaction.response.send_message(embed=embed)
+
+    # Prefijo clásico
+    @commands.command(
+        name="cheaterlist",
+        help="Agrega a un usuario a la cheaterlist.\nUso: >cheaterlist @usuario nombremc razón duración"
+    )
+    @is_admin_or_allowed_ctx()
+    async def cheaterlist_prefix(self, ctx, usuario: discord.Member, nombremc: str, *, razon_y_duracion: str):
+        await ctx.message.delete()
+        # Separa la razón y la duración por el último espacio
+        if " " in razon_y_duracion:
+            razon, duracion = razon_y_duracion.rsplit(" ", 1)
+        else:
+            razon, duracion = razon_y_duracion, "No especificada"
+        embed = discord.Embed(
+            title="🚫 CHEATERLIST 🚫",
+            description=(
+                f"**Usuario:** {usuario.mention}\n"
+                f"**Nombre MC:** `{nombremc}`\n\n"
+                f"**Razón:**\n> {razon}\n\n"
+                f"**Duración:** `{duracion}`"
+            ),
+            color=discord.Color.red()
+        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else None)
+        embed.set_footer(
+            text="Staff DRK | Sistema Anticheat",
+            icon_url=ctx.guild.icon.url if ctx.guild and ctx.guild.icon else None
+        )
+        )
+        await ctx.send(embed=embed)
 
 async def setup(bot):
     await bot.add_cog(CheaterList(bot))
