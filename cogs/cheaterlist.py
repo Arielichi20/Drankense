@@ -31,7 +31,7 @@ class CheaterList(commands.Cog):
         usuario="Usuario a agregar",
         nombremc="Nombre de Minecraft",
         razon="Razón de la sanción",
-        duracion="Duración de la sanción"
+        duracion="Duración de la sanción (opcional, por defecto Permanente)"
     )
     @is_admin_or_allowed()
     async def cheaterlist(
@@ -40,8 +40,10 @@ class CheaterList(commands.Cog):
         usuario: discord.Member,
         nombremc: str,
         razon: str,
-        duracion: str
+        duracion: str = None  # Valor por defecto
     ):
+        if not duracion or duracion.strip() == "":
+            duracion = "Permanente"
         embed = discord.Embed(
             title="🚫 CHEATERLIST 🚫",
             description=(
@@ -52,7 +54,7 @@ class CheaterList(commands.Cog):
             ),
             color=discord.Color.red()
         )
-        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else discord.Embed.Empty)
+        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else None)
         embed.set_footer(
             text="Staff DRK | Sistema Anticheat",
             icon_url=interaction.guild.icon.url if interaction.guild and interaction.guild.icon else None
@@ -71,8 +73,10 @@ class CheaterList(commands.Cog):
         # Separa la razón y la duración por el último espacio
         if " " in razon_y_duracion:
             razon, duracion = razon_y_duracion.rsplit(" ", 1)
+            if not duracion.strip():
+                duracion = "Permanente"
         else:
-            razon, duracion = razon_y_duracion, "No especificada"
+            razon, duracion = razon_y_duracion, "Permanente"
         embed = discord.Embed(
             title="🚫 CHEATERLIST 🚫",
             description=(
