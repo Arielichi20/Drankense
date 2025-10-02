@@ -42,34 +42,42 @@ class CheaterList(commands.Cog):
         razon: str,
         duracion: str
     ):
-        # Si razón está vacía, responde con error y termina
-        if not razon or razon.strip() == "":
-            await interaction.response.send_message(
-                "Debes especificar una razón para la cheaterlist.", ephemeral=True
+        try:
+            if not razon or razon.strip() == "":
+                await interaction.response.send_message(
+                    "Debes especificar una razón para la cheaterlist.", ephemeral=True
+                )
+                return
+
+            if duracion.strip() == "0":
+                duracion = "Permanente"
+
+            # Manejo seguro de avatar e icono
+            avatar_url = usuario.display_avatar.url if hasattr(usuario, "display_avatar") else None
+            guild_icon = interaction.guild.icon.url if interaction.guild and interaction.guild.icon else None
+
+            embed = discord.Embed(
+                title="🚫 CHEATERLIST 🚫",
+                description=(
+                    f"**Usuario:** {usuario.mention}\n"
+                    f"**Nombre MC:** `{nombremc}`\n\n"
+                    f"**Razón:**\n> {razon}\n\n"
+                    f"**Duración:** `{duracion}`"
+                ),
+                color=discord.Color.red()
             )
-            return
+            if avatar_url:
+                embed.set_thumbnail(url=avatar_url)
+            if guild_icon:
+                embed.set_footer(text="Staff DRK | Sistema Anticheat", icon_url=guild_icon)
+            else:
+                embed.set_footer(text="Staff DRK | Sistema Anticheat")
 
-        # Si duración es 0, pon "Permanente"
-        if duracion.strip() == "0":
-            duracion = "Permanente"
-
-        embed = discord.Embed(
-            title="🚫 CHEATERLIST 🚫",
-            description=(
-                f"**Usuario:** {usuario.mention}\n"
-                f"**Nombre MC:** `{nombremc}`\n\n"
-                f"**Razón:**\n> {razon}\n\n"
-                f"**Duración:** `{duracion}`"
-            ),
-            color=discord.Color.red()
-        )
-        embed.set_thumbnail(url=usuario.avatar.url if usuario.avatar else None)
-        embed.set_footer(
-            text="Staff DRK | Sistema Anticheat",
-            icon_url=interaction.guild.icon.url if interaction.guild and interaction.guild.icon else None
-        )
-
-        await interaction.response.send_message(embed=embed)
+            await interaction.response.send_message(embed=embed)
+        except Exception as e:
+            await interaction.response.send_message(
+                f"Ocurrió un error interno: {e}", ephemeral=True
+            )
 
     # Prefijo clásico
     @commands.command(
