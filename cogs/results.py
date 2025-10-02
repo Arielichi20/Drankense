@@ -144,24 +144,32 @@ class Results(commands.Cog):
         modalidad: discord.Role,
         nuevo_tier: discord.Role
     ):
-        if region.upper() not in REGIONES:
-            await interaction.response.send_message(
-                f"Región inválida. Usa una de: {', '.join(REGIONES)}", ephemeral=True
-            )
-            return
-        if modalidad.name not in MODALIDADES:
-            await interaction.response.send_message(
-                f"Modalidad inválida. Usa una de: {', '.join(MODALIDADES)}", ephemeral=True
-            )
-            return
+        try:
+            if region.upper() not in REGIONES:
+                await interaction.response.send_message(
+                    f"Región inválida. Usa una de: {', '.join(REGIONES)}", ephemeral=True
+                )
+                return
+            if modalidad.name not in MODALIDADES:
+                await interaction.response.send_message(
+                    f"Modalidad inválida. Usa una de: {', '.join(MODALIDADES)}", ephemeral=True
+                )
+                return
 
-        await interaction.response.defer(ephemeral=False)  # Responde rápido para evitar timeout
+            await self.send_results(
+                interaction.user, usuario, nickname, region.upper(), modalidad, nuevo_tier,
+                lambda embed: None, interaction.guild, interaction=interaction
+            )
 
-        await self.send_results(
-            interaction.user, usuario, nickname, region.upper(), modalidad, nuevo_tier,
-            lambda embed: interaction.edit_original_response(embed=embed), interaction.guild, interaction=interaction
-        )
+            # Responde con un carácter invisible para que no se muestre nada
+            if not interaction.response.is_done():
+                await interaction.response.send_message(content="Resultados enviados.", ephemeral=True)
+        except Exception as e:
+            print(f"[ERROR results]: {e}")
+            if not interaction.response.is_done():
+                await interaction.response.send_message(
+                    f"Ocurrió un error interno: {e}", ephemeral=True
+                )
 
 async def setup(bot):
     await bot.add_cog(Results(bot))
-
