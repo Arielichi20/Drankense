@@ -52,7 +52,19 @@ class CheaterList(commands.Cog):
                 text="Staff DRK | Sistema Anticheat",
                 icon_url=getattr(interaction.guild.icon, "url", None) if interaction.guild and interaction.guild.icon else None
             )
-            await interaction.response.send_message(embed=embed)
+
+            cheaterlist_channel_id = 1409723977869299792
+            cheaterlist_channel = interaction.guild.get_channel(cheaterlist_channel_id)
+            if cheaterlist_channel:
+                await cheaterlist_channel.send(embed=embed)
+                await interaction.response.send_message(
+                    f"El usuario fue enviado a la cheaterlist en <#{cheaterlist_channel_id}>.",
+                    ephemeral=True
+                )
+            else:
+                await interaction.response.send_message(
+                    "No se encontró el canal de cheaterlist.", ephemeral=True
+                )
         except Exception as e:
             print(f"[ERROR cheaterlist]: {e}")
             if not interaction.response.is_done():
