@@ -72,6 +72,54 @@ class CheaterList(commands.Cog):
                     f"Ocurrió un error interno: {e}", ephemeral=True
                 )
 
+    @commands.command(
+        name="cheaterlist",
+        help="Agrega a un usuario a la cheaterlist.\nUso: >cheaterlist @usuario nombremc razón duración"
+    )
+    async def cheaterlist_prefix(self, ctx, usuario: discord.Member, nombremc: str, *, razon_y_duracion: str):
+        await ctx.message.delete()  # Borra el mensaje del comando
+
+        # Permisos: solo admins o roles permitidos
+        if not (
+            ctx.author.guild_permissions.administrator or
+            any(role.name in ALLOWED_ROLES for role in ctx.author.roles)
+        ):
+            await ctx.send("No tienes permisos para usar este comando.", delete_after=5)
+            return
+
+        # Separa razón y duración por el último espacio
+        if " " in razon_y_duracion:
+            razon, duracion = razon_y_duracion.rsplit(" ", 1)
+            if duracion.strip().lower() in ["0", "0d"]:
+                duracion = "Permanente"
+        else:
+            await ctx.send("Uso: >cheaterlist @usuario nombremc razón duración", delete_after=8)
+            return
+
+        embed = discord.Embed(
+            title="🚫 CHEATERLIST 🚫",
+            description=(
+                f"**Usuario:** {usuario.mention}\n"
+                f"**Nombre MC:** `{nombremc}`\n\n"
+                f"**Razón:**\n> {razon}\n\n"
+                f"**Duración:** `{duracion}`"
+            ),
+            color=discord.Color.red()
+        )
+        embed.set_thumbnail(url=getattr(usuario.display_avatar, "url", None))
+        embed.set_footer(
+            text="Staff DRK | Sistema Anticheat",
+            icon_url=getattr(ctx.guild.icon, "url", None) if ctx.guild and ctx.guild.icon else None
+        )
+
+        cheaterlist_channel_id = 1409723977869299792
+        cheaterlist_channel = ctx.guild.get_channel(cheaterlist_channel_id)
+        if cheaterlist_channel:
+            await cheaterlist_channel.send(embed=embed)
+            await ctx.send(f"El usuario fue enviado a la cheaterlist en <#{cheaterlist_channel_id}>.", delete_after=5)
+        else:
+            await ctx.send("No se encontró el canal de cheaterlist.", delete_after=5)
+
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True  # <-- ¡Agrega esto!
