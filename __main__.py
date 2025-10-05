@@ -58,7 +58,7 @@ async def cogs():
     await bot.load_extension("cogs.results")
     await bot.load_extension("cogs.reboot")
     await bot.load_extension("cogs.cheaterlist")
-    await bot.load_extension("cogs.banlist")
+    await bot.load_extension("cogs.reporte")
     await bot.start(secrets_1.TOKEN)
 
 if __name__ == "__main__":
