@@ -83,22 +83,24 @@ class BanList(commands.Cog):
     # Slash command /banlist
     @app_commands.command(name="banlist", description="Muestra la lista de bans")
     async def slash_banlist(self, interaction: discord.Interaction):
-        if not any(role.name == "Staff" for role in interaction.user.roles):
+        if not interaction.guild or not any(role.name == "Staff" for role in interaction.user.roles):
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
             return
         banlist = load_banlist()
         if not banlist:
             await interaction.response.send_message("No hay bans registrados.", ephemeral=True)
             return
-        for ban in banlist:
-            embed = discord.Embed(color=discord.Color.red())
-            embed.add_field(name="Usuario", value=ban["usuario"], inline=False)
-            embed.add_field(name="Infracción", value=ban["infraccion"], inline=False)
-            embed.add_field(name="Sanción", value=ban["sancion"], inline=False)
-            embed.add_field(name="Staff encargado", value=ban["staff"], inline=False)
-            embed.add_field(name="Pruebas", value=ban["pruebas"], inline=False)
-            embed.add_field(name="Discord o Minecraft", value=ban["plataforma"], inline=False)
-            await interaction.response.send_message(embed=embed, ephemeral=True)
+        embed = discord.Embed(title="Lista de Bans", color=discord.Color.red())
+        for ban in banlist[-20:]:  # Solo los últimos 20 para evitar límite de Discord
+            value = (
+                f"**Infracción:** {ban['infraccion']}\n"
+                f"**Sanción:** {ban['sancion']}\n"
+                f"**Staff encargado:** {ban['staff']}\n"
+                f"**Pruebas:** {ban['pruebas']}\n"
+                f"**Discord o Minecraft:** {ban['plataforma']}"
+            )
+            embed.add_field(name=ban["usuario"], value=value, inline=False)
+        await interaction.response.send_message(embed=embed, ephemeral=True)
 
     async def cog_load(self):
         self.bot.tree.add_command(self.slash_ban_registro)
