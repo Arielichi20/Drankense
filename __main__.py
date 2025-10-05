@@ -8,13 +8,12 @@ import itertools
 
 intents = discord.Intents.default()
 intents.message_content = True
-intents.members = True  # <-- ¡Esto es lo importante!
+intents.members = True
 
 bot = commands.Bot(command_prefix='>', intents=intents)
 
 CHANNEL_FILE = "last_channel.txt"
 
-# Lista de actividades que irá rotando
 statuses = itertools.cycle([
     discord.Game("Minecraft"),
     discord.Activity(type=discord.ActivityType.listening, name="Música"),
@@ -45,10 +44,9 @@ async def on_ready():
         if channel_id.isdigit():
             canal = bot.get_channel(int(channel_id))
             if canal:
-                await canal.send("✅ El bot se ha iniciado correctamente.") # type: ignore
+                await canal.send("✅ El bot se ha iniciado correctamente.")
         os.remove(CHANNEL_FILE)
 
-# Loop que cambia la presencia cada 1 hora
 @tasks.loop(seconds=3600)
 async def change_status():
     await bot.change_presence(activity=next(statuses))
@@ -58,7 +56,6 @@ async def cogs():
     await bot.load_extension("cogs.results")
     await bot.load_extension("cogs.reboot")
     await bot.load_extension("cogs.cheaterlist")
-    await bot.load_extension("cogs.reporte")
     await bot.start(secrets_1.TOKEN)
 
 if __name__ == "__main__":
