@@ -12,7 +12,7 @@ def load_banlist():
     with open(BANLIST_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
-class BanList(commands.Cog):
+class Reporte(commands.Cog):  # Cambiado de BanList a Reporte
     def __init__(self, bot):
         self.bot = bot
 
@@ -58,4 +58,4 @@ class BanList(commands.Cog):
         self.bot.tree.add_command(self.slash_banlist)
 
 async def setup(bot):
-    await bot.add_cog(BanList(bot))
+    await bot.add_cog(Reporte(bot))  # Cambiado de BanList a Reporte
