@@ -1,0 +1,101 @@
+import discord
+from discord.ext import commands
+from discord import app_commands
+import json
+import os
+
+ALLOWED_ROLES = [
+    "｜Manager", "｜Admin", "｜Mod", "｜Regulator", "｜Orientador", "｜Helper", "｜T-Helper"
+]
+
+BANLIST_FILE = "banlist.json"
+
+def is_staff():
+    async def predicate(interaction: discord.Interaction):
+        member = interaction.guild.get_member(interaction.user.id) if interaction.guild else None
+        if member and member.guild_permissions.administrator:
+            return True
+        return any(role.name in ALLOWED_ROLES for role in member.roles) if member else False
+    return app_commands.check(predicate)
+
+def load_banlist():
+    if not os.path.exists(BANLIST_FILE):
+        return []
+    with open(BANLIST_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def save_banlist(banlist):
+    with open(BANLIST_FILE, "w", encoding="utf-8") as f:
+        json.dump(banlist, f, ensure_ascii=False, indent=2)
+
+    def __init__(self, bot):
+        self.bot = bot
+
+    @app_commands.command(name="banadd", description="Agrega un usuario a la lista de baneados (adjunta archivos en pruebas)")
+    @is_staff()
+    @app_commands.describe(
+        usuario="Usuario de Discord o nombre de Minecraft",
+        infraccion="Motivo de la infracción",
+        sancion="Tipo de sanción",
+        staff="Staff encargado",
+        plataforma="Discord o Minecraft"
+    )
+    async def banadd(
+        self,
+        interaction: discord.Interaction,
+        usuario: str,
+        infraccion: str,
+        sancion: str,
+        staff: str,
+        plataforma: str
+    ):
+        # Recoge los archivos adjuntos del mensaje
+        pruebas = []
+        # Verifica si hay archivos adjuntos
+        if hasattr(interaction, "attachments") and interaction.attachments:
+            pruebas = [a.url for a in interaction.attachments]
+        else:
+            pruebas = ["Sin archivos adjuntos"]
+
+        banlist = load_banlist()
+        registro = {
+            "usuario": usuario,
+            "infraccion": infraccion,
+            "sancion": sancion,
+            "staff": staff,
+            "pruebas": pruebas,
+            "plataforma": plataforma
+        }
+        banlist.append(registro)
+        save_banlist(banlist)
+        msg = f"✅ {usuario} ha sido agregado a la lista de baneados."
+        if pruebas == ["Sin archivos adjuntos"]:
+            msg += "\n⚠️ No se detectaron archivos adjuntos. Si quieres agregar pruebas, súbelas junto con el comando."
+        await interaction.response.send_message(msg, ephemeral=True)
+
+    @app_commands.command(name="banlist", description="Muestra la lista de personas baneadas")
+    @is_staff()
+    async def banlist(self, interaction: discord.Interaction):
+        banlist = load_banlist()
+        if not banlist:
+            await interaction.response.send_message("No hay personas baneadas registradas.", ephemeral=True)
+            return
+
+        embeds = []
+        for ban in banlist[-10:]:
+            embed = discord.Embed(color=discord.Color.red())
+            embed.description = (
+                f"**{ban['usuario']}**\n"
+                f"**Infraccion:** {ban['infraccion']}\n"
+                f"**Sancion:** {ban['sancion']}\n"
+                f"**Staff encargado:** {ban['staff']}\n"
+                f"**Pruebas:**\n" +
+                "\n".join(ban['pruebas']) +
+                f"\n**Discord o Minecraft:** {ban['plataforma']}"
+            )
+            embeds.append(embed)
+
+        await interaction.response.send_message(embeds=embeds, ephemeral=True)
+
+async def setup(bot):
+    await bot.add_cog(BanList(bot))
