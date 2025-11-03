@@ -1,6 +1,8 @@
 import discord
 from discord.ext import commands
 from discord import app_commands
+from utils.icon_factory import embed_icon
+from typing import cast
 
 ALLOWED_ROLES = [
     "｜Manager", "｜Admin", "｜Mod", "｜Regulator", "｜Orientador", "｜Helper", "｜T-Helper"
@@ -61,6 +63,12 @@ class CheaterList(commands.Cog):
                 ),
                 color=discord.Color.red()
             )
+            # Icono personalizado como autor
+            try:
+                file_icon, url_icon = embed_icon("error")
+                embed.set_author(name="Cheaterlist", icon_url=url_icon)
+            except Exception:
+                file_icon = None
             embed.set_thumbnail(url=getattr(usuario.display_avatar, "url", None))
             embed.set_footer(
                 text="Staff DRK | Sistema Anticheat",
@@ -70,7 +78,10 @@ class CheaterList(commands.Cog):
             cheaterlist_channel_id = 1409723977869299792
             cheaterlist_channel = interaction.guild.get_channel(cheaterlist_channel_id)
             if cheaterlist_channel and isinstance(cheaterlist_channel, (discord.TextChannel, discord.Thread)):
-                await cheaterlist_channel.send(embed=embed)
+                if file_icon:
+                    await cheaterlist_channel.send(embed=embed, file=cast(discord.File, file_icon))
+                else:
+                    await cheaterlist_channel.send(embed=embed)
                 await interaction.response.send_message(
                     f"El usuario fue enviado a la cheaterlist en <#{cheaterlist_channel_id}>.",
                     ephemeral=True
@@ -129,6 +140,12 @@ class CheaterList(commands.Cog):
             ),
             color=discord.Color.red()
         )
+        # Icono personalizado como autor
+        try:
+            file_icon, url_icon = embed_icon("error")
+            embed.set_author(name="Cheaterlist", icon_url=url_icon)
+        except Exception:
+            file_icon = None
         embed.set_thumbnail(url=getattr(usuario.display_avatar, "url", None))
         embed.set_footer(
             text="Staff DRK | Sistema Anticheat",
@@ -138,7 +155,10 @@ class CheaterList(commands.Cog):
         cheaterlist_channel_id = 1409723977869299792
         cheaterlist_channel = ctx.guild.get_channel(cheaterlist_channel_id)
         if cheaterlist_channel and isinstance(cheaterlist_channel, (discord.TextChannel, discord.Thread)):
-            await cheaterlist_channel.send(embed=embed)
+            if file_icon:
+                await cheaterlist_channel.send(embed=embed, file=cast(discord.File, file_icon))
+            else:
+                await cheaterlist_channel.send(embed=embed)
             await ctx.send(f"El usuario fue enviado a la cheaterlist en <#{cheaterlist_channel_id}>.", delete_after=5)
         else:
             await ctx.send("No se encontró el canal de cheaterlist o no es un canal de texto.", delete_after=5)

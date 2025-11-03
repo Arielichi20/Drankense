@@ -3,6 +3,8 @@ from discord.ext import commands
 from discord import app_commands
 import requests
 import re
+from utils.icon_factory import embed_icon
+from typing import cast
 
 MODALIDADES = ["NethPot", "Sword", "CrystalPvP", "MacePvP"]
 REGIONES = ["SA", "EU", "AS", "NA"]
@@ -72,6 +74,13 @@ class Results(commands.Cog):
             title=f"Resultados del test 🏆",
             color=discord.Color.red()
         )
+        # Agregar icono personalizado como autor del embed
+        try:
+            file_icon, url_icon = embed_icon("target")
+            embed.set_author(name="Resultados del test", icon_url=url_icon)
+        except Exception:
+            file_icon = None
+            url_icon = None
         embed.set_thumbnail(url=skin_url)
         embed.add_field(name="Tester:", value=tester.mention, inline=False)
         embed.add_field(name="Usuario testeado:", value=usuario.mention, inline=False)
@@ -84,10 +93,17 @@ class Results(commands.Cog):
         # Enviar siempre al canal de resultados
         canal_resultados = guild.get_channel(1409308425577562172)
         if canal_resultados:
-            await canal_resultados.send(embed=embed)
+            if file_icon:
+                await canal_resultados.send(embed=embed, file=cast(discord.File, file_icon))
+            else:
+                await canal_resultados.send(embed=embed)
             # No respondas al usuario, solo termina la función
         else:
-            await send_func(embed)
+            # Fallback a la función de envío proporcionada
+            if file_icon:
+                await send_func(embed, cast(discord.File, file_icon))
+            else:
+                await send_func(embed, None)
 
     @commands.command(
         name="results",
@@ -119,8 +135,14 @@ class Results(commands.Cog):
             await ctx.send("No encontré el rol de tier. Menciónalo correctamente.")
             return
 
+        async def _send_embed(embed_obj, file_obj=None):
+            if file_obj:
+                await ctx.send(embed=embed_obj, file=file_obj)
+            else:
+                await ctx.send(embed=embed_obj)
+
         await self.send_results(
-            ctx.author, usuario, nickname, region, modalidad_rol, nuevo_tier, lambda embed: ctx.send(embed=embed), ctx.guild
+            ctx.author, usuario, nickname, region, modalidad_rol, nuevo_tier, _send_embed, ctx.guild
         )
 
     # Slash command
@@ -156,9 +178,17 @@ class Results(commands.Cog):
                 )
                 return
 
+            async def _send_embed(embed_obj, file_obj=None):
+                # Como fallback, responde en la interacción si es necesario
+                if not interaction.response.is_done():
+                    if file_obj:
+                        await interaction.response.send_message(embed=embed_obj, file=file_obj, ephemeral=True)
+                    else:
+                        await interaction.response.send_message(embed=embed_obj, ephemeral=True)
+
             await self.send_results(
                 interaction.user, usuario, nickname, region.upper(), modalidad, nuevo_tier,
-                lambda embed: None, interaction.guild, interaction=interaction
+                _send_embed, interaction.guild, interaction=interaction
             )
 
             # Responde con un carácter invisible para que no se muestre nada

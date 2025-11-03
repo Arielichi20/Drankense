@@ -11,6 +11,8 @@ from pathlib import Path
 import discord
 from discord.ext import commands
 from discord import app_commands
+from utils.icon_factory import embed_icon
+from typing import cast
 
 
 # Configuración
@@ -102,10 +104,25 @@ class BanList(commands.Cog):
         }
         banlist.append(registro)
         save_banlist(banlist)
-        msg = f"✅ {usuario} ha sido agregado a la lista de baneados."
+        # Respuesta con icono de éxito
+        try:
+            file_icon, url_icon = embed_icon("success")
+        except Exception:
+            file_icon, url_icon = (None, None)
+
+        description = f"**{usuario}** ha sido agregado a la lista de baneados."
         if pruebas == ["Sin archivos adjuntos"]:
-            msg += "\n⚠️ No se detectaron archivos adjuntos. Si quieres agregar pruebas, súbelas junto con el comando."
-        await interaction.response.send_message(msg, ephemeral=True)
+            description += "\n⚠️ No se detectaron archivos adjuntos. Si quieres agregar pruebas, súbelas junto con el comando."
+
+        embed = discord.Embed(description=description, color=discord.Color.green())
+        if url_icon:
+            embed.set_author(name="Banlist", icon_url=url_icon)
+
+        if not interaction.response.is_done():
+            if file_icon:
+                await interaction.response.send_message(embed=embed, ephemeral=True, file=cast(discord.File, file_icon))
+            else:
+                await interaction.response.send_message(embed=embed, ephemeral=True)
 
     @app_commands.command(name="banlist", description="Muestra la lista de personas baneadas")
     @is_staff()
@@ -114,6 +131,12 @@ class BanList(commands.Cog):
         if not banlist:
             await interaction.response.send_message("No hay personas baneadas registradas.", ephemeral=True)
             return
+
+        # Preparar icono para los embeds
+        try:
+            file_icon, url_icon = embed_icon("hammer")
+        except Exception:
+            file_icon, url_icon = (None, None)
 
         embeds = []
         for ban in banlist[-10:]:
@@ -127,9 +150,15 @@ class BanList(commands.Cog):
                 "\n".join(ban['pruebas']) +
                 f"\n**Discord o Minecraft:** {ban['plataforma']}"
             )
+            if url_icon:
+                embed.set_author(name="Banlist", icon_url=url_icon)
             embeds.append(embed)
 
-        await interaction.response.send_message(embeds=embeds, ephemeral=True)
+        if not interaction.response.is_done():
+            if file_icon:
+                await interaction.response.send_message(embeds=embeds, ephemeral=True, file=cast(discord.File, file_icon))
+            else:
+                await interaction.response.send_message(embeds=embeds, ephemeral=True)
 
 async def setup(bot):
     await bot.add_cog(BanList(bot))
