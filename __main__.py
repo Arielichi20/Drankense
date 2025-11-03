@@ -1,7 +1,6 @@
 import asyncio
 import discord
 from discord.ext import commands, tasks
-import requests
 import secrets_1
 import os
 import itertools
@@ -43,10 +42,9 @@ async def on_ready():
             channel_id = f.read().strip()
         if channel_id.isdigit():
             canal = bot.get_channel(int(channel_id))
-            if canal:
+            if canal and isinstance(canal, discord.TextChannel):
                 await canal.send("✅ El bot se ha iniciado correctamente.")
         os.remove(CHANNEL_FILE)
-
 @tasks.loop(seconds=3600)
 async def change_status():
     await bot.change_presence(activity=next(statuses))

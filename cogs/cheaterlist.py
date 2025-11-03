@@ -35,6 +35,10 @@ class CheaterList(commands.Cog):
         duracion: str
     ):
         try:
+            if not interaction.guild:
+                await interaction.response.send_message("Este comando solo funciona en servidores.", ephemeral=True)
+                return
+
             if duracion.strip() == "0":
                 duracion = "Permanente"
 
@@ -62,10 +66,10 @@ class CheaterList(commands.Cog):
                 text="Staff DRK | Sistema Anticheat",
                 icon_url=getattr(interaction.guild.icon, "url", None) if interaction.guild and interaction.guild.icon else None
             )
-
+            
             cheaterlist_channel_id = 1409723977869299792
             cheaterlist_channel = interaction.guild.get_channel(cheaterlist_channel_id)
-            if cheaterlist_channel:
+            if cheaterlist_channel and isinstance(cheaterlist_channel, (discord.TextChannel, discord.Thread)):
                 await cheaterlist_channel.send(embed=embed)
                 await interaction.response.send_message(
                     f"El usuario fue enviado a la cheaterlist en <#{cheaterlist_channel_id}>.",
@@ -73,7 +77,7 @@ class CheaterList(commands.Cog):
                 )
             else:
                 await interaction.response.send_message(
-                    "No se encontró el canal de cheaterlist.", ephemeral=True
+                    "No se encontró el canal de cheaterlist o no es un canal de texto.", ephemeral=True
                 )
         except Exception as e:
             print(f"[ERROR cheaterlist]: {e}")
@@ -109,10 +113,9 @@ class CheaterList(commands.Cog):
         # Quitar todos los roles excepto @everyone
         roles_to_remove = [r for r in usuario.roles if r != ctx.guild.default_role]
         await usuario.remove_roles(*roles_to_remove, reason="Agregado a la cheaterlist")
-
+        
         # Asignar el rol Hacking Subhuman
         rol_cheater = discord.utils.get(ctx.guild.roles, name="Hacking Subhuman")
-        rol_usuario = discord.utils.get(ctx.guild.roles, name="｜Miembro")
         if rol_cheater:
             await usuario.add_roles(rol_cheater, reason="Agregado a la cheaterlist")
 
@@ -134,11 +137,11 @@ class CheaterList(commands.Cog):
 
         cheaterlist_channel_id = 1409723977869299792
         cheaterlist_channel = ctx.guild.get_channel(cheaterlist_channel_id)
-        if cheaterlist_channel:
+        if cheaterlist_channel and isinstance(cheaterlist_channel, (discord.TextChannel, discord.Thread)):
             await cheaterlist_channel.send(embed=embed)
             await ctx.send(f"El usuario fue enviado a la cheaterlist en <#{cheaterlist_channel_id}>.", delete_after=5)
         else:
-            await ctx.send("No se encontró el canal de cheaterlist.", delete_after=5)
+            await ctx.send("No se encontró el canal de cheaterlist o no es un canal de texto.", delete_after=5)
 
 intents = discord.Intents.default()
 intents.message_content = True

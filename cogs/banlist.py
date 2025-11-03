@@ -24,10 +24,11 @@ def load_banlist():
     with open(BANLIST_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def save_banlist(banlist):
+def save_banlist(ban_data):
     with open(BANLIST_FILE, "w", encoding="utf-8") as f:
-        json.dump(banlist, f, ensure_ascii=False, indent=2)
+        json.dump(ban_data, f, ensure_ascii=False, indent=2)
 
+class BanList(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
@@ -52,8 +53,8 @@ def save_banlist(banlist):
         # Recoge los archivos adjuntos del mensaje
         pruebas = []
         # Verifica si hay archivos adjuntos
-        if hasattr(interaction, "attachments") and interaction.attachments:
-            pruebas = [a.url for a in interaction.attachments]
+        if hasattr(interaction, "message") and interaction.message and interaction.message.attachments:
+            pruebas = [a.url for a in interaction.message.attachments]
         else:
             pruebas = ["Sin archivos adjuntos"]
 
