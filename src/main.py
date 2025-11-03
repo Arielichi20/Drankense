@@ -53,20 +53,11 @@ STATUS_CYCLE = itertools.cycle([
 
 # Lista de cogs a cargar
 COGS = [
-    "src.cogs.demostracion",
     "src.cogs.results", 
     "src.cogs.reboot",
     "src.cogs.cheaterlist",
     "src.cogs.banlist"
 ]
-
-# Comandos básicos
-@bot.command(name='ping', help='Verificar latencia del bot')
-async def ping(ctx):
-    """Comando para verificar que el bot responde"""
-    latency = round(bot.latency * 1000)
-    await ctx.send(f'🏓 Pong! Latencia: {latency}ms')
-
 
 @bot.event
 async def on_ready():
