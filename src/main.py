@@ -1,9 +1,13 @@
 import asyncio
 import discord
 from discord.ext import commands, tasks
-import secrets_1
+import sys
 import os
 import itertools
+
+# Añadir el directorio padre al path para importar config
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from config import secrets
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -49,13 +53,18 @@ async def on_ready():
 async def change_status():
     await bot.change_presence(activity=next(statuses))
 
+async def main():
+    """Función principal para iniciar el bot"""
+    await bot.load_extension("src.cogs.demostracion")
+    await bot.load_extension("src.cogs.results")
+    await bot.load_extension("src.cogs.reboot")
+    await bot.load_extension("src.cogs.cheaterlist")
+    await bot.load_extension("src.cogs.banlist")
+    await bot.start(secrets.TOKEN)
+
 async def cogs():
-    await bot.load_extension("cogs.demostracion")
-    await bot.load_extension("cogs.results")
-    await bot.load_extension("cogs.reboot")
-    await bot.load_extension("cogs.cheaterlist")
-    await bot.load_extension("cogs.banlist")
-    await bot.start(secrets_1.TOKEN)
+    """Función de compatibilidad (deprecada, usar main())"""
+    await main()
 
 if __name__ == "__main__":
-    asyncio.run(cogs())
+    asyncio.run(main())
