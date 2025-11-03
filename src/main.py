@@ -22,6 +22,12 @@ logger = logging.getLogger(__name__)
 # Importar configuración
 try:
     from config.secrets import TOKEN, VISION_ID
+    
+    # Validar que el TOKEN esté configurado
+    if not TOKEN:
+        logger.error("❌ TOKEN no configurado en el archivo .env")
+        raise ValueError("TOKEN no configurado")
+        
 except ImportError:
     logger.error("No se pudo importar la configuración. Asegúrate de que existe config/secrets.py")
     raise
