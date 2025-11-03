@@ -49,10 +49,16 @@ ENV/
 ehthumbs.db
 Thumbs.db
 
-# Bot specific
+# Bot specific files
 last_channel.txt
-logs/
+data/*.json
+data/logs/
 *.log
 
 # Git
 .git-rewrite/
+
+# Backup files
+*.bak
+*.backup
+*~

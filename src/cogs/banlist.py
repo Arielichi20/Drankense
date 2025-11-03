@@ -1,32 +1,65 @@
+"""
+Cog de Banlist - Sistema de gestión de usuarios baneados
+Permite agregar, eliminar y consultar usuarios en la banlist del servidor.
+"""
+
+import json
+import os
+from typing import List, Dict, Any
+from pathlib import Path
+
 import discord
 from discord.ext import commands
 from discord import app_commands
-import json
-import os
 
+
+# Configuración
 ALLOWED_ROLES = [
-    "｜Manager", "｜Admin", "｜Mod", "｜Regulator", "｜Orientador", "｜Helper", "｜T-Helper"
+    "｜Manager", "｜Admin", "｜Mod", "｜Regulator", 
+    "｜Orientador", "｜Helper", "｜T-Helper"
 ]
+BANLIST_FILE = Path("data/banlist.json")
 
-BANLIST_FILE = "banlist.json"
+# Crear directorio data si no existe
+BANLIST_FILE.parent.mkdir(exist_ok=True)
+
 
 def is_staff():
+    """Decorator para verificar si el usuario tiene permisos de staff"""
     async def predicate(interaction: discord.Interaction):
         member = interaction.guild.get_member(interaction.user.id) if interaction.guild else None
-        if member and member.guild_permissions.administrator:
+        if not member:
+            return False
+        
+        # Verificar si es administrador
+        if member.guild_permissions.administrator:
             return True
-        return any(role.name in ALLOWED_ROLES for role in member.roles) if member else False
+        
+        # Verificar si tiene algún rol permitido
+        return any(role.name in ALLOWED_ROLES for role in member.roles)
+    
     return app_commands.check(predicate)
 
-def load_banlist():
-    if not os.path.exists(BANLIST_FILE):
-        return []
-    with open(BANLIST_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
 
-def save_banlist(ban_data):
-    with open(BANLIST_FILE, "w", encoding="utf-8") as f:
-        json.dump(ban_data, f, ensure_ascii=False, indent=2)
+def load_banlist() -> List[Dict[str, Any]]:
+    """Cargar la banlist desde el archivo JSON"""
+    if not BANLIST_FILE.exists():
+        return []
+    
+    try:
+        with open(BANLIST_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, FileNotFoundError):
+        return []
+
+
+def save_banlist(ban_data: List[Dict[str, Any]]) -> None:
+    """Guardar la banlist en el archivo JSON"""
+    try:
+        with open(BANLIST_FILE, "w", encoding="utf-8") as f:
+            json.dump(ban_data, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"Error al guardar banlist: {e}")
 
 class BanList(commands.Cog):
     def __init__(self, bot):
