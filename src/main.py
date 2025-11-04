@@ -62,7 +62,8 @@ COGS = [
     "src.cogs.results", 
     "src.cogs.reboot",
     "src.cogs.cheaterlist",
-    "src.cogs.banlist"
+    "src.cogs.banlist",
+    "src.cogs.waitlist",
 ]
 
 @bot.event
@@ -137,9 +138,25 @@ async def main():
     try:
         await load_cogs()
         await bot.start(TOKEN)
+    except asyncio.CancelledError:
+        # Apagado solicitado por el host (p. ej., detener contenedor)
+        logger.info("🛑 Apagado solicitado (asyncio.CancelledError). Cerrando bot...")
+        try:
+            await bot.close()
+        except Exception:
+            pass
+    except KeyboardInterrupt:
+        # Ctrl+C o stop de la consola
+        logger.info("🛑 Interrupción (KeyboardInterrupt). Cerrando bot...")
+        try:
+            await bot.close()
+        except Exception:
+            pass
     except Exception as e:
-        logger.error(f"❌ Error crítico al iniciar el bot: {e}")
+        logger.exception("❌ Error crítico al ejecutar el bot")
         raise
+    finally:
+        logger.info("👋 Bot detenido.")
 
 
 if __name__ == "__main__":
