@@ -2,11 +2,12 @@ import discord
 from discord.ext import commands
 from discord import app_commands
 import requests
+import asyncio
 import re
 from utils.icon_factory import embed_icon
 from typing import cast
 
-MODALIDADES = ["NethPot", "Sword", "CrystalPvP", "MacePvP"]
+MODALIDADES = ["NethPot", "Sword", "CrystalPvP", "DiamondPot"]
 REGIONES = ["SA", "EU", "AS", "NA"]
 TESTER_ROLES = [
     "｜Tester-Sword",
@@ -58,7 +59,12 @@ class Results(commands.Cog):
         # Obtener UUID usando la API de Mojang
         uuid = None
         try:
-            response = requests.get(f"https://api.mojang.com/users/profiles/minecraft/{nickname}")
+            # Ejecuta la petición en un hilo para no bloquear el loop
+            response = await asyncio.to_thread(
+                requests.get,
+                f"https://api.mojang.com/users/profiles/minecraft/{nickname}",
+                timeout=8,
+            )
             if response.status_code == 200:
                 uuid = response.json().get("id")
         except Exception as e:
@@ -178,28 +184,37 @@ class Results(commands.Cog):
                 )
                 return
 
+            # Defer para evitar "Unknown interaction" si la operación tarda > 3s
+            if not interaction.response.is_done():
+                await interaction.response.defer(ephemeral=True)
+
             async def _send_embed(embed_obj, file_obj=None):
-                # Como fallback, responde en la interacción si es necesario
-                if not interaction.response.is_done():
-                    if file_obj:
-                        await interaction.response.send_message(embed=embed_obj, file=file_obj, ephemeral=True)
-                    else:
-                        await interaction.response.send_message(embed=embed_obj, ephemeral=True)
+                # Enviamos como followup porque ya hicimos defer
+                if file_obj:
+                    await interaction.followup.send(embed=embed_obj, file=file_obj, ephemeral=True)
+                else:
+                    await interaction.followup.send(embed=embed_obj, ephemeral=True)
 
             await self.send_results(
                 interaction.user, usuario, nickname, region.upper(), modalidad, nuevo_tier,
                 _send_embed, interaction.guild, interaction=interaction
             )
 
-            # Responde con un carácter invisible para que no se muestre nada
-            if not interaction.response.is_done():
-                await interaction.response.send_message(content="Resultados enviados.", ephemeral=True)
+            # Confirmación final (ya diferido)
+            await interaction.followup.send(content="Resultados enviados.", ephemeral=True)
         except Exception as e:
             print(f"[ERROR results]: {e}")
-            if not interaction.response.is_done():
-                await interaction.response.send_message(
-                    f"Ocurrió un error interno: {e}", ephemeral=True
-                )
+            try:
+                if not interaction.response.is_done():
+                    await interaction.response.send_message(
+                        f"Ocurrió un error interno: {e}", ephemeral=True
+                    )
+                else:
+                    await interaction.followup.send(
+                        f"Ocurrió un error interno: {e}", ephemeral=True
+                    )
+            except Exception:
+                pass
 
 async def setup(bot):
     await bot.add_cog(Results(bot))
